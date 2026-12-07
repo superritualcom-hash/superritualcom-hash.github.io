@@ -2125,6 +2125,22 @@ function startVisualizer() {
 
   draw();
 }
+<script>
+const slash = String.fromCharCode(47);
+const rnSlugs = new Array(
+  'GraveCoil',
+  'MaleficarumGrimoire',
+  'GeminiExecution',
+  'SuicideRitual',
+  'Mindlessdistortion',
+  'GreyLineBlurs',
+  'SuicidalSludge'
+);
+document.querySelectorAll('#tab-links a.wa-btn').forEach((link, idx) => {
+  if (rnSlugs[idx]) {
+    link.href = 'https:' + slash + slash + 'https://reverbnation.com' + slash + rnSlugs[idx];
+  }
+});
 </script>
 </body>
 </html>
