@@ -4,307 +4,443 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grave Coil: The &lt;9&gt; Fold</title>
-
-<!-- 1. INTERCEPT WEBAMP'S INTERNAL AUDIO STREAM -->
-<script>
-  window.webampAnalyser = null;
-  const origConnect = AudioNode.prototype.connect;
-  AudioNode.prototype.connect = function(destination, outputIndex, inputIndex) {
-    if (destination && destination instanceof AudioDestinationNode && !window.webampAnalyser) {
-      try {
-        window.webampAnalyser = this.context.createAnalyser();
-        window.webampAnalyser.fftSize = 128;
-        origConnect.call(this, window.webampAnalyser);
-        origConnect.call(window.webampAnalyser, destination);
-        return destination;
-      } catch (e) {}
-    }
-    return origConnect.apply(this, arguments);
-  };
-</script>
-
-<!-- 2. LOAD LATEST WEBAMP SAFELY -->
-<script>
-  document.write('<scr' + 'ipt src="https://unpkg.com' + '/webamp@latest/built/webamp.bundle.min.js"></scr' + 'ipt>');
-</script>
-
 <style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-body{
-background:#000;
-font-family:Arial,sans-serif;
-color:white;
-overflow-x:hidden;
-}
-
-.hero{
-width:100%;
-background:black;
-padding:20px;
-display:flex;
-flex-direction:column;
-align-items:center;
-}
-
-/* 1200PX WIDESCREEN ARTWORK + VISUALIZER WRAPPER */
-.visualizer-wrapper{
-position:relative;
-width:100%;
-max-width:1200px;
-border-radius:12px;
-overflow:hidden;
-box-shadow:0 0 45px rgba(176,38,255,.45);
-background:#000;
-}
-
-.visualizer-wrapper img{
-width:100%;
-height:auto;
-display:block;
-transform-origin:center center;
-will-change:transform, filter;
-}
-
-#winamp-visualizer{
-position:absolute;
-bottom:0;
-left:0;
-width:100%;
-height:38%;
-pointer-events:none;
-}
-
-/* MATCHING 1200PX PLAYER DOCK */
-.player-bar{
-width:100%;
-max-width:1200px;
-margin:18px auto 0 auto;
-padding:24px 28px 32px 28px;
-background:linear-gradient(180deg, rgba(176,38,255,0.08) 0%, rgba(102,255,0,0.03) 100%);
-border:1px solid rgba(176,38,255,.35);
-box-shadow:inset 0 0 30px rgba(176,38,255,0.12);
-border-radius:12px;
-display:flex;
-flex-direction:column;
-align-items:center;
-gap:22px;
-overflow:hidden;
-}
-
-.header-text{
-text-align:center;
-}
-
-.title{
-font-size:clamp(2rem,3.5vw,3rem);
-font-weight:900;
-letter-spacing:.15em;
-color:#dc8cff;
-text-shadow:0 0 10px #b026ff, 0 0 22px #66ff00;
-}
-
-.subtitle{
-margin-top:4px;
-letter-spacing:.45em;
-color:#9eff66;
-font-size:0.9rem;
-text-shadow:0 0 8px rgba(102,255,0,0.5);
-}
-
-/* SCALED WIDESCREEN CONTAINER TO FILL THE BOX */
-#winamp-scale-box{
-width:100%;
-display:flex;
-justify-content:center;
-align-items:flex-start;
-height:375px;
-}
-
-#winamp-container{
-position:relative;
-width:550px;
-height:232px;
-transform:scale(1.6);
-transform-origin:top center;
-filter:hue-rotate(255deg) saturate(1.45) contrast(1.1);
-}
-
-#webamp,
-#webamp > div {
-position:relative !important;
-left:0 !important;
-top:0 !important;
-transform:none !important;
-}
-
-/* RESPONSIVE SCALING FOR SMALLER SCREENS */
-@media (max-width: 960px) {
-  #winamp-scale-box { height: 280px; }
-  #winamp-container { transform: scale(1.15); }
-}
-
-@media (max-width: 640px) {
-  #winamp-scale-box { height: 360px; }
-  #winamp-container {
-    width: 275px;
-    height: 348px;
-    transform: scale(1);
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
   }
-}
 
-.footer{
-text-align:center;
-padding:20px;
-background:#050505;
-color:#666;
-font-size:0.85rem;
-}
+  body {
+    background: #050208;
+    font-family: 'Courier New', Courier, monospace;
+    color: #e9d5ff;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .visualizer-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 45px rgba(176, 38, 255, 0.45);
+    background: #000;
+    border: 1px solid rgba(176, 38, 255, 0.4);
+  }
+
+  .visualizer-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  #winamp-visualizer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 38%;
+    pointer-events: none;
+  }
+
+  .player-bar {
+    width: 100%;
+    max-width: 1200px;
+    margin: 18px auto 0 auto;
+    padding: 24px;
+    background: linear-gradient(180deg, rgba(22, 10, 34, 0.95) 0%, rgba(10, 5, 16, 0.98) 100%);
+    border: 2px solid #7e22ce;
+    box-shadow: 0 0 30px rgba(176, 38, 255, 0.25), inset 0 0 25px rgba(102, 255, 0, 0.08);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .header-text {
+    text-align: center;
+  }
+
+  .title {
+    font-family: Arial, sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: #dc8cff;
+    text-shadow: 0 0 12px #b026ff, 0 0 24px #66ff00;
+  }
+
+  .subtitle {
+    margin-top: 4px;
+    letter-spacing: 0.45em;
+    color: #9eff66;
+    font-size: 0.9rem;
+    text-shadow: 0 0 8px rgba(102, 255, 0, 0.6);
+  }
+
+  .winamp-rack {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .winamp-rack {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .wa-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .wa-window {
+    background: #12081c;
+    border: 2px solid #9333ea;
+    box-shadow: inset 1px 1px 0 #c084fc, inset -1px -1px 0 #3b0764, 0 0 15px rgba(147, 51, 234, 0.3);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .wa-titlebar {
+    background: linear-gradient(90deg, #3b0764 0%, #7e22ce 50%, #3b0764 100%);
+    color: #9eff66;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #a855f7;
+    text-shadow: 0 0 6px #66ff00;
+  }
+
+  .wa-titlebar span.bars {
+    flex: 1;
+    height: 4px;
+    margin: 0 8px;
+    border-top: 1px solid #66ff00;
+    border-bottom: 1px solid #66ff00;
+    opacity: 0.6;
+  }
+
+  .wa-main-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .wa-display-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .wa-lcd {
+    background: #06020a;
+    border: 2px inset #4c1d95;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 135px;
+  }
+
+  .wa-time {
+    font-size: 28px;
+    font-weight: bold;
+    color: #66ff00;
+    text-shadow: 0 0 10px rgba(102, 255, 0, 0.8);
+    letter-spacing: 2px;
+  }
+
+  .wa-mini-vis {
+    width: 100%;
+    height: 24px;
+    background: #030105;
+    margin-top: 4px;
+  }
+
+  .wa-info-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .wa-marquee-box {
+    background: #06020a;
+    border: 2px inset #4c1d95;
+    padding: 6px 10px;
+    color: #9eff66;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 6px rgba(102, 255, 0, 0.6);
+  }
+
+  .wa-badges {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  .wa-badge {
+    background: #06020a;
+    border: 1px solid #6b21a8;
+    color: #66ff00;
+    padding: 2px 6px;
+  }
+
+  .wa-sliders-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: #d8b4fe;
+  }
+
+  input[type="range"].wa-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #06020a;
+    border: 1px solid #7e22ce;
+    height: 8px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  input[type="range"].wa-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 12px;
+    background: linear-gradient(180deg, #9eff66, #4d7c0f);
+    border: 1px solid #e9d5ff;
+    cursor: pointer;
+  }
+
+  #seek-bar { width: 100%; }
+  #vol-bar { width: 90px; }
+
+  .wa-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .wa-btn-group {
+    display: flex;
+    gap: 4px;
+  }
+
+  .wa-btn {
+    background: linear-gradient(180deg, #4c1d95 0%, #2e1065 100%);
+    border: 1px solid #a855f7;
+    box-shadow: inset 1px 1px 0 #d8b4fe, inset -1px -1px 0 #1e1b4b;
+    color: #9eff66;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-shadow: 0 0 5px rgba(102, 255, 0, 0.6);
+  }
+
+  .wa-btn:active, .wa-btn.active {
+    background: #1e1b4b;
+    box-shadow: inset 1px 1px 2px #000;
+    color: #66ff00;
+    border-color: #66ff00;
+  }
+
+  .wa-eq-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wa-eq-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wa-eq-bands {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    background: #06020a;
+    border: 2px inset #4c1d95;
+    padding: 12px 10px 8px 10px;
+    height: 115px;
+  }
+
+  .eq-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .eq-col input[type="range"] {
+    writing-mode: bt-lr;
+    -webkit-appearance: slider-vertical;
+    width: 14px;
+    height: 75px;
+    background: transparent;
+    accent-color: #66ff00;
+    cursor: pointer;
+  }
+
+  .eq-col label {
+    font-size: 9px;
+    color: #c084fc;
+  }
+
+  .wa-playlist-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 295px;
+  }
+
+  .wa-tracklist {
+    flex: 1;
+    background: #06020a;
+    border: 2px inset #4c1d95;
+    padding: 6px;
+    overflow-y: auto;
+    max-height: 265px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .wa-track {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 8px;
+    font-size: 13px;
+    color: #9eff66;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .wa-track:hover {
+    background: rgba(147, 51, 234, 0.35);
+  }
+
+  .wa-track.playing {
+    background: #4c1d95;
+    color: #ffffff;
+    font-weight: bold;
+    text-shadow: 0 0 8px #66ff00;
+    border-left: 3px solid #66ff00;
+  }
+
+  .wa-pl-footer {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #c084fc;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 20px;
+    background: #050208;
+    color: #6b21a8;
+    font-size: 0.85rem;
+  }
 </style>
 </head>
 <body>
 
 <section class="hero">
 
-  <!-- YOUR 1200PX BANNER WITH PURPLE & SLIME GREEN SPECTRUM OVERLAY -->
   <div class="visualizer-wrapper" id="art-box">
     <img id="banner-art" src="image_bf6bdff7.jpg" alt="Grave Coil Banner">
     <canvas id="winamp-visualizer" width="1200" height="260"></canvas>
   </div>
 
-  <!-- TITLE + FULL-WIDTH SCALED WINAMP PLAYER -->
   <div class="player-bar">
     <div class="header-text">
       <div class="title">GRAVE COIL</div>
       <div class="subtitle">THE &lt;9&gt; FOLD</div>
     </div>
 
-    <div id="winamp-scale-box">
-      <div id="winamp-container"></div>
-    </div>
-  </div>
+    <div class="winamp-rack">
+      <div class="wa-left-col">
+        <div class="wa-window">
+          <div class="wa-titlebar">
+            <span>WINAMP</span>
+            <span class="bars"></span>
+            <span>GRAVE COIL EDITION</span>
+          </div>
+          <div class="wa-main-body">
+            <div class="wa-display-row">
+              <div class="wa-lcd">
+                <div class="wa-time" id="time-display">00:00</div>
+                <canvas class="wa-mini-vis" id="mini-vis" width="120" height="24"></canvas>
+              </div>
+              <div class="wa-info-panel">
+                <div class="wa-marquee-box" id="track-marquee">01. Grave Coil - Only The Shape</div>
+                <div class="wa-badges">
+                  <span class="wa-badge">192 KBPS</span>
+                  <span class="wa-badge">44 KHZ</span>
+                  <span class="wa-badge" style="color:#d8b4fe;">STEREO</span>
+                </div>
+                <div class="wa-sliders-row">
+                  <span>VOL</span>
+                  <input type="range" id="vol-bar" class="wa-slider" min="0" max="1" step="0.01" value="0.9">
+                </div>
+              </div>
+            </div>
 
-</section>
+            <input type="range" id="seek-bar" class="wa-slider" min="0" max="100" value="0">
 
-<div class="footer">
-  GRAVE COIL • The &lt;9&gt; Fold
-</div>
+            <div class="wa-controls">
+              <div class="wa-btn-group">
+                <button class="wa-btn" id="btn-prev" title="Previous">⏮</button>
+                <button class="wa-btn" id="btn-play" title="Play">▶</button>
+                <button class="wa-btn" id="btn-pause" title="Pause">⏸</button>
+                <button class="wa-btn" id="btn-stop" title="Stop">⏹</button>
+                <button class="wa-btn" id="btn-next" title="Next">⏭</button>
+              </div>
+              <div class="wa-btn-group">
+                <button class="wa-btn" id="btn-shuffle">SHUFFLE</button>
+                <button class="wa-btn active" id="btn-repeat">REPEAT</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-<script>
-window.addEventListener('DOMContentLoaded', () => {
-  const canvas = document.getElementById('winamp-visualizer');
-  const ctx = canvas.getContext('2d');
-  const bannerArt = document.getElementById('banner-art');
-  const artBox = document.getElementById('art-box');
-
-  if (!window.Webamp) {
-    document.getElementById('winamp-container').innerHTML =
-      '<p style="color:#dc8cff;text-align:center;">Winamp script failed to load. Check internet/adblocker.</p>';
-    return;
-  }
-
-  const isMobile = window.innerWidth <= 640;
-
-  // SIDE-BY-SIDE WIDESCREEN LAYOUT ON DESKTOP, STACKED ON MOBILE
-  const layout = isMobile ? {
-    main: { position: { x: 0, y: 0 } },
-    equalizer: { position: { x: 0, y: 116 } },
-    playlist: { position: { x: 0, y: 232 }, size: [0, 0] }
-  } : {
-    main: { position: { x: 0, y: 0 } },
-    equalizer: { position: { x: 0, y: 116 } },
-    playlist: { position: { x: 275, y: 0 }, size: [0, 4] }
-  };
-
-  // FULL 12-TRACK PLAYLIST IN EXACT ORDER
-  const webamp = new window.Webamp({
-    initialTracks: [
-      { metaData: { artist: "Grave Coil", title: "01. Only The Shape" }, url: "Only The Shape.mp3" },
-      { metaData: { artist: "Grave Coil", title: "02. Bent Halos" }, url: "Bent Halos.mp3" },
-      { metaData: { artist: "Grave Coil", title: "03. Black Tide Rising" }, url: "Black Tide Rising.mp3" },
-      { metaData: { artist: "Grave Coil", title: "04. No Trust" }, url: "No Trust.mp3" },
-      { metaData: { artist: "Grave Coil", title: "05. Carry Me Down" }, url: "Carry Me Down.mp3" },
-      { metaData: { artist: "Grave Coil", title: "06. Another Name Gone" }, url: "Another Name Gone.mp3" },
-      { metaData: { artist: "Grave Coil", title: "07. Running on Adrenaline" }, url: "Running on Adrenaline.mp3" },
-      { metaData: { artist: "Grave Coil", title: "08. Fracture in Time" }, url: "Fracture in Time.mp3" },
-      { metaData: { artist: "Grave Coil", title: "09. Look What You Became" }, url: "Look What You Became.mp3" },
-      { metaData: { artist: "Grave Coil", title: "10. Shadows Growing Teeth" }, url: "Shadows Growing Teeth.mp3" },
-      { metaData: { artist: "Grave Coil", title: "11. Sing to the Static" }, url: "Sing to the Static.mp3" },
-      { metaData: { artist: "Grave Coil", title: "12. The Shadow By The Doorway" }, url: "The Shadow By The Doorway.mp3" }
-    ],
-    __initialWindowLayout: layout
-  });
-
-  // RENDER WEBAMP AND START LIVE VISUALIZER LOOP
-  webamp.renderWhenReady(document.getElementById('winamp-container')).then(() => {
-    const peakCaps = new Array(64).fill(0);
-
-    function draw() {
-      requestAnimationFrame(draw);
-
-      if (!window.webampAnalyser) return;
-
-      const bufferLength = window.webampAnalyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-      window.webampAnalyser.getByteFrequencyData(dataArray);
-
-      // Sub-bass zoom & slime/purple glow pulse on your zombie banner
-      const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
-      const intensity = bass / 255;
-      const scale = 1 + intensity * 0.045;
-      bannerArt.style.transform = `scale(${scale})`;
-      artBox.style.boxShadow = `0 0 ${40 + intensity * 45}px rgba(176, 38, 255, ${0.35 + intensity * 0.45})`;
-
-      // Clear transparent visualizer layer
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw Slime Green -> Neon Purple segmented spectrum bars
-      const barCount = 52;
-      const barWidth = canvas.width / barCount;
-
-      for (let i = 0; i < barCount; i++) {
-        const value = dataArray[i] || 0;
-        const barHeight = (value / 255) * (canvas.height - 15);
-        const x = i * barWidth;
-
-        // Track falling Winamp peak caps
-        if (barHeight > peakCaps[i]) {
-          peakCaps[i] = barHeight;
-        } else {
-          peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
-        }
-
-        // Slime Green (#66ff00) -> Electric Violet (#b026ff) -> Bright Magenta (#f04cff)
-        const grad = ctx.createLinearGradient(0, canvas.height, 0, 15);
-        grad.addColorStop(0, 'rgba(102, 255, 0, 0.92)');
-        grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.92)');
-        grad.addColorStop(1, 'rgba(240, 76, 255, 0.98)');
-
-        ctx.fillStyle = grad;
-        ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
-
-        // Horizontal segment gaps for retro Winamp LED look
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
-        for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
-          ctx.fillRect(x + 2, y, barWidth - 6, 2);
-        }
-
-        // Slime-green glowing peak cap line
-        if (peakCaps[i] > 2) {
-          ctx.fillStyle = '#9eff66';
-          ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 3);
-        }
-      }
-    }
-
-    draw();
-  });
-});
-</script>
-
-</body>
-</html>
+        <div class="wa-window">
