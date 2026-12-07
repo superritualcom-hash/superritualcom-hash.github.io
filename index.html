@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grave Coil: The &lt;9&gt; Fold</title>
+
+<!-- Load Webamp (Winamp Web Player) -->
+<script src="https://unpkg.com"></script>
+
 <style>
 *{
 margin:0;
@@ -27,18 +31,34 @@ flex-direction:column;
 align-items:center;
 }
 
-/* LARGER WIDESCREEN SIZE = 1200PX */
-.hero img{
+/* 1200PX WIDESCREEN ARTWORK + VISUALIZER WRAPPER */
+.visualizer-wrapper{
+position:relative;
 width:100%;
 max-width:1200px;
-height:auto;
-display:block;
-margin:auto;
 border-radius:12px;
+overflow:hidden;
 box-shadow:0 0 45px rgba(214,104,255,.35);
+background:#000;
 }
 
-/* MATCHING 1200PX LANDSCAPE PLAYER BAR */
+.visualizer-wrapper img{
+width:100%;
+height:auto;
+display:block;
+transition:transform 0.05s ease-out;
+}
+
+#winamp-visualizer{
+position:absolute;
+bottom:0;
+left:0;
+width:100%;
+height:35%;
+pointer-events:none;
+}
+
+/* MATCHING 1200PX PLAYER DOCK */
 .player-bar{
 width:100%;
 max-width:1200px;
@@ -49,15 +69,12 @@ border:1px solid rgba(255,255,255,.15);
 border-radius:12px;
 display:flex;
 flex-direction:column;
-gap:16px;
+align-items:center;
+gap:20px;
 }
 
-.player-top{
-display:flex;
-justify-content:space-between;
-align-items:center;
-flex-wrap:wrap;
-gap:15px;
+.header-text{
+text-align:center;
 }
 
 .title{
@@ -75,40 +92,18 @@ color:#c7c7c7;
 font-size:0.9rem;
 }
 
-.transport{
-display:flex;
-gap:12px;
-flex-wrap:wrap;
+/* ANCHOR BOX FOR WINAMP PLAYER */
+#winamp-container{
+position:relative;
+width:275px;
+height:360px;
+margin:0 auto;
 }
 
-.transport button{
-background:rgba(255,255,255,.08);
-border:1px solid rgba(220,140,255,.35);
-color:white;
-padding:12px 18px;
-border-radius:8px;
-cursor:pointer;
-font-size:1rem;
-}
-
-.transport button:hover{
-background:rgba(220,140,255,.2);
-}
-
-.player-space{
-width:100%;
-height:16px;
-background:rgba(255,255,255,.08);
-border-radius:99px;
-overflow:hidden;
-}
-
-.player-space::after{
-content:"";
-display:block;
-height:100%;
-width:30%;
-background:linear-gradient(90deg,#7b00ff,#f04cff);
+#webamp{
+position:relative !important;
+left:0 !important;
+top:0 !important;
 }
 
 .footer{
@@ -123,30 +118,129 @@ font-size:0.85rem;
 <body>
 
 <section class="hero">
-  <img src="image_bf6bdff7.jpg" alt="Grave Coil Banner">
 
+  <!-- YOUR 1200PX BANNER WITH LIVE WINAMP SPECTRUM OVERLAY -->
+  <div class="visualizer-wrapper">
+    <img id="banner-art" src="image_bf6bdff7.jpg" alt="Grave Coil Banner">
+    <canvas id="winamp-visualizer" width="1200" height="250"></canvas>
+  </div>
+
+  <!-- TITLE + WINAMP WEB PLAYER -->
   <div class="player-bar">
-    <div class="player-top">
-      <div>
-        <div class="title">GRAVE COIL</div>
-        <div class="subtitle">THE &lt;9&gt; FOLD</div>
-      </div>
-
-      <div class="transport">
-        <button>⏮</button>
-        <button>▶ PLAY</button>
-        <button>⏸ PAUSE</button>
-        <button>⏭</button>
-      </div>
+    <div class="header-text">
+      <div class="title">GRAVE COIL</div>
+      <div class="subtitle">THE &lt;9&gt; FOLD</div>
     </div>
 
-    <div class="player-space"></div>
+    <div id="winamp-container"></div>
   </div>
+
 </section>
 
 <div class="footer">
-  GRAVE COIL • The <9> Fold 
+  GRAVE COIL • The &lt;9&gt; Fold
 </div>
+
+<script>
+const canvas = document.getElementById('winamp-visualizer');
+const ctx = canvas.getContext('2d');
+const bannerArt = document.getElementById('banner-art');
+
+// 1. INITIALIZE WEBAMP (SWAP IN YOUR MP3 FILENAMES BELOW)
+const Webamp = window.Webamp;
+const webamp = new Webamp({
+  initialTracks: [
+    {
+      metaData: { artist: "Grave Coil", title: "Track 01" },
+      url: "track1.mp3" // <-- Replace with your actual MP3 filename in GitHub
+    },
+    {
+      metaData: { artist: "Grave Coil", title: "Track 02" },
+      url: "track2.mp3" // <-- Add or remove tracks as needed
+    }
+  ]
+});
+
+// 2. RENDER WEBAMP AND CONNECT LIVE VISUALIZER
+webamp.renderWhenReady(document.getElementById('winamp-container')).then(() => {
+  const webampEl = document.getElementById('webamp');
+  if (webampEl) {
+    webampEl.style.transform = 'none';
+  }
+
+  const audioEl = document.querySelector('audio');
+  if (!audioEl) return;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 128;
+
+  const source = audioCtx.createMediaElementSource(audioEl);
+  source.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+  const peakCaps = new Array(bufferLength).fill(0);
+
+  document.body.addEventListener('click', () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  });
+
+  function draw() {
+    requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(dataArray);
+
+    // Subtle sub-bass zoom pulse on your artwork
+    const bass = (dataArray[0] + dataArray[1] + dataArray[2]) / 3;
+    const scale = 1 + (bass / 255) * 0.025;
+    bannerArt.style.transform = `scale(${scale})`;
+
+    // Clear transparent visualizer layer
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw classic Winamp segmented spectrum bars along the bottom
+    const barCount = 48;
+    const barWidth = canvas.width / barCount;
+
+    for (let i = 0; i < barCount; i++) {
+      const value = dataArray[i] || 0;
+      const barHeight = (value / 255) * (canvas.height - 20);
+      const x = i * barWidth;
+
+      // Track falling Winamp peak caps
+      if (barHeight > peakCaps[i]) {
+        peakCaps[i] = barHeight;
+      } else {
+        peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
+      }
+
+      // Classic Winamp Green -> Yellow -> Red gradient
+      const grad = ctx.createLinearGradient(0, canvas.height, 0, 20);
+      grad.addColorStop(0, 'rgba(0, 255, 0, 0.85)');
+      grad.addColorStop(0.65, 'rgba(255, 255, 0, 0.85)');
+      grad.addColorStop(1, 'rgba(255, 0, 0, 0.9)');
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
+
+      // Horizontal segment gaps for authentic retro Winamp LED look
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
+        ctx.fillRect(x + 2, y, barWidth - 6, 2);
+      }
+
+      // White peak cap line
+      if (peakCaps[i] > 2) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 3);
+      }
+    }
+  }
+
+  draw();
+});
+</script>
 
 </body>
 </html>
