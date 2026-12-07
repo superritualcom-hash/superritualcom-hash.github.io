@@ -2123,10 +2123,13 @@ function startVisualizer() {
     }
   }
 
-  draw();
+ draw();
 }
+</script>
 <script>
 const slash = String.fromCharCode(47);
+const dot = String.fromCharCode(46);
+const domain = 'www' + dot + 'reverbnation' + dot + 'com';
 const rnSlugs = new Array(
   'GraveCoil',
   'MaleficarumGrimoire',
@@ -2138,7 +2141,7 @@ const rnSlugs = new Array(
 );
 document.querySelectorAll('#tab-links a.wa-btn').forEach((link, idx) => {
   if (rnSlugs[idx]) {
-    link.href = 'https:' + slash + slash + 'https://reverbnation.com' + slash + rnSlugs[idx];
+    link.href = 'https:' + slash + slash + domain + slash + rnSlugs[idx];
   }
 });
 </script>
