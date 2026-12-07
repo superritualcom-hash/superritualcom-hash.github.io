@@ -44,14 +44,15 @@
     display: block;
     transform-origin: center center;
     will-change: transform;
+    transition: opacity 0.35s ease;
   }
 
   #winamp-visualizer {
     position: absolute;
-    bottom: 0;
+    top: 0;
     left: 0;
     width: 100%;
-    height: 38%;
+    height: 100%;
     pointer-events: none;
   }
 
@@ -97,9 +98,7 @@
   }
 
   @media (max-width: 900px) {
-    .winamp-rack {
-      grid-template-columns: 1fr;
-    }
+    .winamp-rack { grid-template-columns: 1fr; }
   }
 
   .wa-left-col {
@@ -203,6 +202,7 @@
     gap: 8px;
     align-items: center;
     font-size: 11px;
+    flex-wrap: wrap;
   }
 
   .wa-badge {
@@ -254,6 +254,7 @@
   .wa-btn-group {
     display: flex;
     gap: 4px;
+    flex-wrap: wrap;
   }
 
   .wa-btn {
@@ -264,7 +265,7 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: bold;
-    padding: 6px 12px;
+    padding: 6px 10px;
     cursor: pointer;
     text-shadow: 0 0 5px rgba(102, 255, 0, 0.6);
   }
@@ -351,9 +352,7 @@
     border-radius: 2px;
   }
 
-  .wa-track:hover {
-    background: rgba(147, 51, 234, 0.35);
-  }
+  .wa-track:hover { background: rgba(147, 51, 234, 0.35); }
 
   .wa-track.playing {
     background: #4c1d95;
@@ -372,9 +371,85 @@
     color: #c084fc;
   }
 
+  /* LORE & ARCHIVE TABS */
+  .gc-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 18px auto 0 auto;
+  }
+
+  .gc-tab-btn {
+    background: #12081c;
+    border: 2px solid #7e22ce;
+    color: #9eff66;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-shadow: 0 0 6px rgba(102, 255, 0, 0.5);
+  }
+
+  .gc-tab-btn:hover,
+  .gc-tab-btn.active-tab {
+    background: linear-gradient(90deg, #3b0764 0%, #7e22ce 50%, #3b0764 100%);
+    border-color: #66ff00;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(176, 38, 255, 0.6);
+  }
+
+  .gc-section {
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    margin: 18px auto 0 auto;
+    padding: 28px;
+    background: linear-gradient(180deg, rgba(22, 10, 34, 0.95) 0%, rgba(10, 5, 16, 0.98) 100%);
+    border: 2px solid #7e22ce;
+    box-shadow: 0 0 30px rgba(176, 38, 255, 0.25);
+    border-radius: 12px;
+    line-height: 1.7;
+  }
+
+  .gc-section.active-section { display: block; }
+
+  .gc-section h2 {
+    color: #dc8cff;
+    letter-spacing: 4px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #6b21a8;
+    padding-bottom: 8px;
+    text-shadow: 0 0 10px #b026ff;
+  }
+
+  .gc-section p {
+    color: #e9d5ff;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .lore-card {
+    background: #06020a;
+    border-left: 3px solid #66ff00;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+
+  .lore-card h3 {
+    color: #9eff66;
+    margin-bottom: 6px;
+    letter-spacing: 2px;
+  }
+
   .footer {
     text-align: center;
-    padding: 20px;
+    padding: 24px;
     background: #050208;
     color: #6b21a8;
     font-size: 0.85rem;
@@ -387,7 +462,7 @@
 
   <div class="visualizer-wrapper" id="art-box">
     <img id="banner-art" src="image_bf6bdff7.jpg" alt="Grave Coil Banner">
-    <canvas id="winamp-visualizer" width="1200" height="260"></canvas>
+    <canvas id="winamp-visualizer" width="1200" height="675"></canvas>
   </div>
 
   <div class="player-bar">
@@ -411,7 +486,7 @@
                 <canvas class="wa-mini-vis" id="mini-vis" width="120" height="24"></canvas>
               </div>
               <div class="wa-info-panel">
-                <div class="wa-marquee-box" id="track-marquee">01. Grave Coil - Only The Shape</div>
+                <div class="wa-marquee-box" id="track-marquee">GRAVE COIL - 01. Only The Shape</div>
                 <div class="wa-badges">
                   <span class="wa-badge">192 KBPS</span>
                   <span class="wa-badge">44 KHZ</span>
@@ -435,8 +510,9 @@
                 <button class="wa-btn" id="btn-next" title="Next">⏭</button>
               </div>
               <div class="wa-btn-group">
-                <button class="wa-btn" id="btn-shuffle">SHUFFLE</button>
-                <button class="wa-btn active" id="btn-repeat">REPEAT</button>
+                <button class="wa-btn active" id="btn-vis-mode">VIS: MILKDROP</button>
+                <button class="wa-btn" id="btn-shuffle">SHUF</button>
+                <button class="wa-btn active" id="btn-repeat">REP</button>
               </div>
             </div>
           </div>
@@ -475,28 +551,67 @@
     </div>
   </div>
 
+  <!-- NAVIGATION TABS -->
+  <nav class="gc-nav">
+    <button class="gc-tab-btn active-tab" onclick="openTab('tab-lore', this)">THE &lt;9&gt; FOLD LORE</button>
+    <button class="gc-tab-btn" onclick="openTab('tab-lyrics', this)">LYRICS &amp; ARCHIVES</button>
+    <button class="gc-tab-btn" onclick="openTab('tab-links', this)">TRANSMISSIONS</button>
+  </nav>
+
+  <!-- LORE PANEL -->
+  <div id="tab-lore" class="gc-section active-section">
+    <h2>THE &lt;9&gt; FOLD // CODEX</h2>
+    <p>Enter the mythology behind Grave Coil and the 12 transmissions of <em>The &lt;9&gt; Fold</em>.</p>
+    <div class="lore-card">
+      <h3>I. THE COIL</h3>
+      <p>Write your origin story, world-building, or character lore here. Music continues playing uninterrupted above.</p>
+    </div>
+    <div class="lore-card">
+      <h3>II. THE NINE</h3>
+      <p>Add details on the entities, symbols, or storyline connecting tracks 01 through 12.</p>
+    </div>
+  </div>
+
+  <!-- LYRICS PANEL -->
+  <div id="tab-lyrics" class="gc-section">
+    <h2>TRACK ARCHIVES &amp; LYRICS</h2>
+    <div class="lore-card">
+      <h3>01. ONLY THE SHAPE</h3>
+      <p>Paste your song lyrics, track notes, or liner notes here.</p>
+    </div>
+  </div>
+
+  <!-- LINKS PANEL -->
+  <div id="tab-links" class="gc-section">
+    <h2>TRANSMISSIONS &amp; RELEASES</h2>
+    <div class="lore-card">
+      <h3>OFFICIAL CHANNELS</h3>
+      <p>Spotify • YouTube • Bandcamp • Instagram</p>
+    </div>
+  </div>
+
 </section>
 
 <div class="footer">
   GRAVE COIL • The &lt;9&gt; Fold
 </div>
 
-<audio id="audio-player" crossorigin="anonymous"></audio>
+<audio id="audio-player" preload="metadata"></audio>
 
 <script>
 const tracks = [
-  { title: "01. Only The Shape", file: "Only The Shape.mp3" },
-  { title: "02. Bent Halos", file: "Bent Halos.mp3" },
-  { title: "03. Black Tide Rising", file: "Black Tide Rising.mp3" },
-  { title: "04. No Trust", file: "No Trust.mp3" },
-  { title: "05. Carry Me Down", file: "Carry Me Down.mp3" },
-  { title: "06. Another Name Gone", file: "Another Name Gone.mp3" },
-  { title: "07. Running on Adrenaline", file: "Running on Adrenaline.mp3" },
-  { title: "08. Fracture in Time", file: "Fracture in Time.mp3" },
-  { title: "09. Look What You Became", file: "Look What You Became.mp3" },
-  { title: "10. Shadows Growing Teeth", file: "Shadows Growing Teeth.mp3" },
-  { title: "11. Sing to the Static", file: "Sing to the Static.mp3" },
-  { title: "12. The Shadow By The Doorway", file: "The Shadow By The Doorway.mp3" }
+  { title: "01. Only The Shape", file: "Only The Shape.mp3", art: "image_bf6bdff7.jpg" },
+  { title: "02. Bent Halos", file: "Bent Halos.mp3", art: "bent-halos.jpg" },
+  { title: "03. Black Tide Rising", file: "Black Tide Rising.mp3", art: "black-tide.jpg" },
+  { title: "04. No Trust", file: "No Trust.mp3", art: "no-trust.jpg" },
+  { title: "05. Carry Me Down", file: "Carry Me Down.mp3", art: "carry-me-down.jpg" },
+  { title: "06. Another Name Gone", file: "Another Name Gone.mp3", art: "another-name.jpg" },
+  { title: "07. Running on Adrenaline", file: "Running on Adrenaline.mp3", art: "adrenaline.jpg" },
+  { title: "08. Fracture in Time", file: "Fracture in Time.mp3", art: "fracture.jpg" },
+  { title: "09. Look What You Became", file: "Look What You Became.mp3", art: "look-what.jpg" },
+  { title: "10. Shadows Growing Teeth", file: "Shadows Growing Teeth.mp3", art: "shadows-teeth.jpg" },
+  { title: "11. Sing to the Static", file: "Sing to the Static.mp3", art: "static.jpg" },
+  { title: "12. The Shadow By The Doorway", file: "The Shadow By The Doorway.mp3", art: "doorway.jpg" }
 ];
 const audio = document.getElementById('audio-player');
 const playlistBox = document.getElementById('playlist-box');
@@ -512,6 +627,20 @@ let isRepeat = true;
 let audioCtx, analyser, source;
 let filters = new Array();
 let eqEnabled = true;
+let visMode = 0; // 0 = Milkdrop, 1 = Classic Bars, 2 = Art Only
+
+function openTab(sectionId, btn) {
+  document.querySelectorAll('.gc-section').forEach(sec => sec.classList.remove('active-section'));
+  document.querySelectorAll('.gc-tab-btn').forEach(b => b.classList.remove('active-tab'));
+  document.getElementById(sectionId).classList.add('active-section');
+  btn.classList.add('active-tab');
+}
+
+document.getElementById('btn-vis-mode').addEventListener('click', (e) => {
+  visMode = (visMode + 1) % 3;
+  const labels = ['VIS: MILKDROP', 'VIS: BARS ONLY', 'VIS: ART ONLY'];
+  e.target.textContent = labels[visMode];
+});
 
 tracks.forEach((t, idx) => {
   const row = document.createElement('div');
@@ -590,9 +719,17 @@ function loadTrack(idx, autoPlay) {
   currentIndex = idx;
   audio.src = tracks[idx].file;
   marquee.textContent = 'GRAVE COIL - ' + tracks[idx].title;
+
+  const bannerImg = document.getElementById('banner-art');
+  if (bannerImg && tracks[idx].art) {
+    bannerImg.onerror = () => { bannerImg.src = 'image_bf6bdff7.jpg'; };
+    bannerImg.src = tracks[idx].art;
+  }
+
   document.querySelectorAll('.wa-track').forEach((el, i) => {
     el.classList.toggle('playing', i === idx);
   });
+
   if (autoPlay) {
     setupAudioGraph();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -666,7 +803,6 @@ seekBar.addEventListener('input', () => {
 volBar.addEventListener('input', () => {
   audio.volume = volBar.value;
 });
-
 function startVisualizer() {
   const canvas = document.getElementById('winamp-visualizer');
   const ctx = canvas.getContext('2d');
@@ -675,32 +811,109 @@ function startVisualizer() {
   const bannerArt = document.getElementById('banner-art');
   const artBox = document.getElementById('art-box');
 
+  const trailCanvas = document.createElement('canvas');
+  trailCanvas.width = canvas.width;
+  trailCanvas.height = canvas.height;
+  const trailCtx = trailCanvas.getContext('2d');
+
   const bufferLength = analyser.frequencyBinCount;
-  const dataArray = new Uint8Array(bufferLength);
+  const freqData = new Uint8Array(bufferLength);
+  const waveData = new Uint8Array(bufferLength);
   const peakCaps = new Array(bufferLength).fill(0);
+  let shockwaves = new Array();
 
   function draw() {
     requestAnimationFrame(draw);
-    analyser.getByteFrequencyData(dataArray);
+    analyser.getByteFrequencyData(freqData);
+    analyser.getByteTimeDomainData(waveData);
 
-    const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
-    const intensity = bass / 255;
-    bannerArt.style.transform = 'scale(' + (1 + intensity * 0.04) + ')';
-    artBox.style.boxShadow = '0 0 ' + (40 + intensity * 45) + 'px rgba(176, 38, 255, ' + (0.35 + intensity * 0.45) + ')';
+    const bass = (freqData[0] + freqData[1] + freqData[2] + freqData[3]) / 4;
+    const snare = (freqData[18] + freqData[22] + freqData[26]) / 3;
+    const bassNorm = bass / 255;
+    const snareNorm = snare / 255;
+
+    if (visMode === 2) {
+      bannerArt.style.transform = 'scale(1)';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    const scale = 1 + bassNorm * 0.055;
+    const shakeX = (visMode === 0 && snareNorm > 0.78) ? (Math.random() - 0.5) * 10 : 0;
+    bannerArt.style.transform = 'scale(' + scale + ') translateX(' + shakeX + 'px)';
+    artBox.style.boxShadow = '0 0 ' + (40 + bassNorm * 65) + 'px rgba(176, 38, 255, ' + (0.4 + bassNorm * 0.5) + ')';
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const barCount = 52;
+
+    if (visMode === 0) {
+      if (bassNorm > 0.82 && shockwaves.length < 4) {
+        shockwaves.push({ radius: 30, alpha: 0.85 });
+      }
+
+      trailCtx.save();
+      trailCtx.globalAlpha = 0.86;
+      trailCtx.translate(canvas.width / 2, canvas.height / 2);
+      trailCtx.rotate(0.004 * (bassNorm + 0.2));
+      trailCtx.scale(1.018, 1.018);
+      trailCtx.drawImage(trailCanvas, -canvas.width / 2, -canvas.height / 2);
+      trailCtx.restore();
+
+      trailCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      trailCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+      trailCtx.beginPath();
+      trailCtx.lineWidth = 2.5 + snareNorm * 3;
+      trailCtx.strokeStyle = snareNorm > 0.7 ? '#9eff66' : '#d8b4fe';
+      trailCtx.shadowBlur = 14;
+      trailCtx.shadowColor = '#66ff00';
+
+      const sliceWidth = canvas.width / bufferLength;
+      let wx = 0;
+      for (let i = 0; i < bufferLength; i++) {
+        const v = waveData[i] / 128.0;
+        const wy = (v * canvas.height) / 2;
+        if (i === 0) trailCtx.moveTo(wx, wy);
+        else trailCtx.lineTo(wx, wy);
+        wx += sliceWidth;
+      }
+      trailCtx.stroke();
+      trailCtx.shadowBlur = 0;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.75;
+      ctx.drawImage(trailCanvas, 0, 0);
+      ctx.restore();
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += 12 + bassNorm * 10;
+        sw.alpha -= 0.025;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height * 0.45, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(176, 38, 255, ' + sw.alpha + ')';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+    }
+
+    const barCount = 56;
     const barWidth = canvas.width / barCount;
+    const maxBarHeight = canvas.height * 0.34;
 
     for (let i = 0; i < barCount; i++) {
-      const value = dataArray[i] || 0;
-      const barHeight = (value / 255) * (canvas.height - 15);
+      const value = freqData[i] || 0;
+      const barHeight = (value / 255) * maxBarHeight;
       const x = i * barWidth;
 
       if (barHeight > peakCaps[i]) peakCaps[i] = barHeight;
       else peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
 
-      const grad = ctx.createLinearGradient(0, canvas.height, 0, 15);
+      const grad = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - maxBarHeight);
       grad.addColorStop(0, 'rgba(102, 255, 0, 0.92)');
       grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.92)');
       grad.addColorStop(1, 'rgba(240, 76, 255, 0.98)');
@@ -708,7 +921,7 @@ function startVisualizer() {
       ctx.fillStyle = grad;
       ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
       for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
         ctx.fillRect(x + 2, y, barWidth - 6, 2);
       }
@@ -719,9 +932,14 @@ function startVisualizer() {
       }
     }
 
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    for (let y = 0; y < canvas.height; y += 4) {
+      ctx.fillRect(0, y, canvas.width, 1);
+    }
+
     miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
     for (let i = 0; i < 20; i++) {
-      const h = ((dataArray[i] || 0) / 255) * miniCanvas.height;
+      const h = ((freqData[i] || 0) / 255) * miniCanvas.height;
       miniCtx.fillStyle = i % 2 === 0 ? '#66ff00' : '#c084fc';
       miniCtx.fillRect(i * 6, miniCanvas.height - h, 4, h);
     }
