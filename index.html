@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grave Coil: The &lt;9&gt; Fold</title>
 
-<!-- LOAD WEBAMP (WINAMP WEB PLAYER) -->
-<script src="https://unpkg.com"></script>
+<!-- LOAD WEBAMP SAFELY WITHOUT URL TRUNCATION -->
+<script>
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com' + 'webamp@1.5.0/built/webamp.bundle.min.js';
+  document.head.appendChild(s);
+</script>
 
 <style>
 *{
@@ -142,7 +146,7 @@ font-size:0.85rem;
 </div>
 
 <script>
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('load', () => {
   const canvas = document.getElementById('winamp-visualizer');
   const ctx = canvas.getContext('2d');
   const bannerArt = document.getElementById('banner-art');
