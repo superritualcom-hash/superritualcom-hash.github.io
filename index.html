@@ -89,7 +89,6 @@
     font-size: 0.9rem;
     text-shadow: 0 0 8px rgba(102, 255, 0, 0.6);
   }
-
   .winamp-rack {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
@@ -444,3 +443,292 @@
         </div>
 
         <div class="wa-window">
+          <div class="wa-titlebar">
+            <span>WINAMP EQUALIZER</span>
+            <span class="bars"></span>
+            <span>10-BAND</span>
+          </div>
+          <div class="wa-eq-body">
+            <div class="wa-eq-top">
+              <button class="wa-btn active" id="eq-toggle">ON</button>
+              <button class="wa-btn" id="eq-reset">FLAT / RESET</button>
+            </div>
+            <div class="wa-eq-bands" id="eq-bands"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wa-window">
+        <div class="wa-titlebar">
+          <span>WINAMP PLAYLIST</span>
+          <span class="bars"></span>
+          <span>12 TRACKS</span>
+        </div>
+        <div class="wa-playlist-body">
+          <div class="wa-tracklist" id="playlist-box"></div>
+          <div class="wa-pl-footer">
+            <span>THE &lt;9&gt; FOLD • FULL ALBUM</span>
+            <span id="pl-status">READY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<div class="footer">
+  GRAVE COIL • The &lt;9&gt; Fold
+</div>
+
+<audio id="audio-player" crossorigin="anonymous"></audio>
+
+<script>
+const tracks = [
+  { title: "01. Only The Shape", file: "Only The Shape.mp3" },
+  { title: "02. Bent Halos", file: "Bent Halos.mp3" },
+  { title: "03. Black Tide Rising", file: "Black Tide Rising.mp3" },
+  { title: "04. No Trust", file: "No Trust.mp3" },
+  { title: "05. Carry Me Down", file: "Carry Me Down.mp3" },
+  { title: "06. Another Name Gone", file: "Another Name Gone.mp3" },
+  { title: "07. Running on Adrenaline", file: "Running on Adrenaline.mp3" },
+  { title: "08. Fracture in Time", file: "Fracture in Time.mp3" },
+  { title: "09. Look What You Became", file: "Look What You Became.mp3" },
+  { title: "10. Shadows Growing Teeth", file: "Shadows Growing Teeth.mp3" },
+  { title: "11. Sing to the Static", file: "Sing to the Static.mp3" },
+  { title: "12. The Shadow By The Doorway", file: "The Shadow By The Doorway.mp3" }
+];
+const audio = document.getElementById('audio-player');
+const playlistBox = document.getElementById('playlist-box');
+const marquee = document.getElementById('track-marquee');
+const timeDisplay = document.getElementById('time-display');
+const seekBar = document.getElementById('seek-bar');
+const volBar = document.getElementById('vol-bar');
+const plStatus = document.getElementById('pl-status');
+
+let currentIndex = 0;
+let isShuffle = false;
+let isRepeat = true;
+let audioCtx, analyser, source;
+let filters = new Array();
+let eqEnabled = true;
+
+tracks.forEach((t, idx) => {
+  const row = document.createElement('div');
+  row.className = 'wa-track' + (idx === 0 ? ' playing' : '');
+  row.innerHTML = '<span>' + t.title + '</span><span>MP3</span>';
+  row.addEventListener('click', () => loadTrack(idx, true));
+  playlistBox.appendChild(row);
+});
+
+const eqFreqs = new Array(60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000);
+const eqLabels = new Array('60', '170', '310', '600', '1K', '3K', '6K', '12K', '14K', '16K');
+const eqBandsContainer = document.getElementById('eq-bands');
+
+eqFreqs.forEach((freq, i) => {
+  const col = document.createElement('div');
+  col.className = 'eq-col';
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = -12;
+  slider.max = 12;
+  slider.step = 0.5;
+  slider.value = 0;
+  slider.addEventListener('input', (e) => {
+    if (filters[i] && eqEnabled) filters[i].gain.value = parseFloat(e.target.value);
+  });
+  const lbl = document.createElement('label');
+  lbl.textContent = eqLabels[i];
+  col.appendChild(slider);
+  col.appendChild(lbl);
+  eqBandsContainer.appendChild(col);
+});
+
+document.getElementById('eq-toggle').addEventListener('click', (e) => {
+  eqEnabled = !eqEnabled;
+  e.target.classList.toggle('active', eqEnabled);
+  e.target.textContent = eqEnabled ? 'ON' : 'OFF';
+  const sliders = eqBandsContainer.querySelectorAll('input');
+  filters.forEach((f, i) => {
+    f.gain.value = eqEnabled ? parseFloat(sliders[i].value) : 0;
+  });
+});
+
+document.getElementById('eq-reset').addEventListener('click', () => {
+  const sliders = eqBandsContainer.querySelectorAll('input');
+  sliders.forEach((s, i) => {
+    s.value = 0;
+    if (filters[i]) filters[i].gain.value = 0;
+  });
+});
+
+function setupAudioGraph() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  source = audioCtx.createMediaElementSource(audio);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 128;
+
+  let prevNode = source;
+  eqFreqs.forEach((freq) => {
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'peaking';
+    filter.frequency.value = freq;
+    filter.Q.value = 1.4;
+    filter.gain.value = 0;
+    prevNode.connect(filter);
+    prevNode = filter;
+    filters.push(filter);
+  });
+
+  prevNode.connect(analyser);
+  analyser.connect(audioCtx.destination);
+  startVisualizer();
+}
+
+function loadTrack(idx, autoPlay) {
+  currentIndex = idx;
+  audio.src = tracks[idx].file;
+  marquee.textContent = 'GRAVE COIL - ' + tracks[idx].title;
+  document.querySelectorAll('.wa-track').forEach((el, i) => {
+    el.classList.toggle('playing', i === idx);
+  });
+  if (autoPlay) {
+    setupAudioGraph();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    audio.play();
+    plStatus.textContent = 'PLAYING';
+  }
+}
+
+loadTrack(0, false);
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  setupAudioGraph();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  audio.play();
+  plStatus.textContent = 'PLAYING';
+});
+
+document.getElementById('btn-pause').addEventListener('click', () => {
+  audio.pause();
+  plStatus.textContent = 'PAUSED';
+});
+
+document.getElementById('btn-stop').addEventListener('click', () => {
+  audio.pause();
+  audio.currentTime = 0;
+  plStatus.textContent = 'STOPPED';
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  const prev = (currentIndex - 1 + tracks.length) % tracks.length;
+  loadTrack(prev, true);
+});
+
+document.getElementById('btn-next').addEventListener('click', playNext);
+
+document.getElementById('btn-shuffle').addEventListener('click', (e) => {
+  isShuffle = !isShuffle;
+  e.target.classList.toggle('active', isShuffle);
+});
+
+document.getElementById('btn-repeat').addEventListener('click', (e) => {
+  isRepeat = !isRepeat;
+  e.target.classList.toggle('active', isRepeat);
+});
+
+function playNext() {
+  if (isShuffle) {
+    loadTrack(Math.floor(Math.random() * tracks.length), true);
+  } else if (currentIndex + 1 < tracks.length) {
+    loadTrack(currentIndex + 1, true);
+  } else if (isRepeat) {
+    loadTrack(0, true);
+  }
+}
+
+audio.addEventListener('ended', playNext);
+
+audio.addEventListener('timeupdate', () => {
+  if (!isNaN(audio.duration)) {
+    seekBar.value = (audio.currentTime / audio.duration) * 100;
+    const mins = String(Math.floor(audio.currentTime / 60)).padStart(2, '0');
+    const secs = String(Math.floor(audio.currentTime % 60)).padStart(2, '0');
+    timeDisplay.textContent = mins + ':' + secs;
+  }
+});
+
+seekBar.addEventListener('input', () => {
+  if (!isNaN(audio.duration)) audio.currentTime = (seekBar.value / 100) * audio.duration;
+});
+
+volBar.addEventListener('input', () => {
+  audio.volume = volBar.value;
+});
+
+function startVisualizer() {
+  const canvas = document.getElementById('winamp-visualizer');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('mini-vis');
+  const miniCtx = miniCanvas.getContext('2d');
+  const bannerArt = document.getElementById('banner-art');
+  const artBox = document.getElementById('art-box');
+
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+  const peakCaps = new Array(bufferLength).fill(0);
+
+  function draw() {
+    requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(dataArray);
+
+    const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
+    const intensity = bass / 255;
+    bannerArt.style.transform = 'scale(' + (1 + intensity * 0.04) + ')';
+    artBox.style.boxShadow = '0 0 ' + (40 + intensity * 45) + 'px rgba(176, 38, 255, ' + (0.35 + intensity * 0.45) + ')';
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const barCount = 52;
+    const barWidth = canvas.width / barCount;
+
+    for (let i = 0; i < barCount; i++) {
+      const value = dataArray[i] || 0;
+      const barHeight = (value / 255) * (canvas.height - 15);
+      const x = i * barWidth;
+
+      if (barHeight > peakCaps[i]) peakCaps[i] = barHeight;
+      else peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
+
+      const grad = ctx.createLinearGradient(0, canvas.height, 0, 15);
+      grad.addColorStop(0, 'rgba(102, 255, 0, 0.92)');
+      grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.92)');
+      grad.addColorStop(1, 'rgba(240, 76, 255, 0.98)');
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+      for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
+        ctx.fillRect(x + 2, y, barWidth - 6, 2);
+      }
+
+      if (peakCaps[i] > 2) {
+        ctx.fillStyle = '#9eff66';
+        ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 3);
+      }
+    }
+
+    miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+    for (let i = 0; i < 20; i++) {
+      const h = ((dataArray[i] || 0) / 255) * miniCanvas.height;
+      miniCtx.fillStyle = i % 2 === 0 ? '#66ff00' : '#c084fc';
+      miniCtx.fillRect(i * 6, miniCanvas.height - h, 4, h);
+    }
+  }
+
+  draw();
+}
+</script>
+</body>
+</html>
