@@ -5,17 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grave Coil: The &lt;9&gt; Fold</title>
 
-<!-- LOAD WEBAMP WITH FIXED SLASH + BACKUP CDN -->
+<!-- 1. INTERCEPT WEBAMP'S INTERNAL AUDIO STREAM -->
 <script>
-  function loadWebampScript(url, fallbackUrl) {
-    const s = document.createElement('script');
-    s.src = url;
-    s.onload = initPlayer;
-    if (fallbackUrl) {
-      s.onerror = () => loadWebampScript(fallbackUrl, null);
+  window.webampAnalyser = null;
+  const origConnect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function(destination, outputIndex, inputIndex) {
+    if (destination && destination instanceof AudioDestinationNode && !window.webampAnalyser) {
+      try {
+        window.webampAnalyser = this.context.createAnalyser();
+        window.webampAnalyser.fftSize = 128;
+        origConnect.call(this, window.webampAnalyser);
+        origConnect.call(window.webampAnalyser, destination);
+        return destination;
+      } catch (e) {}
     }
-    document.head.appendChild(s);
-  }
+    return origConnect.apply(this, arguments);
+  };
+</script>
+
+<!-- 2. LOAD LATEST WEBAMP SAFELY -->
+<script>
+  document.write('<scr' + 'ipt src="https://unpkg.com' + '/webamp@latest/built/webamp.bundle.min.js"></scr' + 'ipt>');
 </script>
 
 <style>
@@ -48,7 +58,7 @@ width:100%;
 max-width:1200px;
 border-radius:12px;
 overflow:hidden;
-box-shadow:0 0 45px rgba(214,104,255,.35);
+box-shadow:0 0 45px rgba(176,38,255,.45);
 background:#000;
 }
 
@@ -56,7 +66,8 @@ background:#000;
 width:100%;
 height:auto;
 display:block;
-transition:transform 0.05s ease-out;
+transform-origin:center center;
+will-change:transform, filter;
 }
 
 #winamp-visualizer{
@@ -64,7 +75,7 @@ position:absolute;
 bottom:0;
 left:0;
 width:100%;
-height:35%;
+height:38%;
 pointer-events:none;
 }
 
@@ -73,14 +84,16 @@ pointer-events:none;
 width:100%;
 max-width:1200px;
 margin:18px auto 0 auto;
-padding:22px 28px;
-background:rgba(255,255,255,.04);
-border:1px solid rgba(255,255,255,.15);
+padding:24px 28px 32px 28px;
+background:linear-gradient(180deg, rgba(176,38,255,0.08) 0%, rgba(102,255,0,0.03) 100%);
+border:1px solid rgba(176,38,255,.35);
+box-shadow:inset 0 0 30px rgba(176,38,255,0.12);
 border-radius:12px;
 display:flex;
 flex-direction:column;
 align-items:center;
-gap:20px;
+gap:22px;
+overflow:hidden;
 }
 
 .header-text{
@@ -92,28 +105,56 @@ font-size:clamp(2rem,3.5vw,3rem);
 font-weight:900;
 letter-spacing:.15em;
 color:#dc8cff;
-text-shadow:0 0 10px #dc8cff, 0 0 20px #aa3cff;
+text-shadow:0 0 10px #b026ff, 0 0 22px #66ff00;
 }
 
 .subtitle{
 margin-top:4px;
 letter-spacing:.45em;
-color:#c7c7c7;
+color:#9eff66;
 font-size:0.9rem;
+text-shadow:0 0 8px rgba(102,255,0,0.5);
 }
 
-/* ANCHOR BOX FOR WINAMP PLAYER */
+/* SCALED WIDESCREEN CONTAINER TO FILL THE BOX */
+#winamp-scale-box{
+width:100%;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+height:375px;
+}
+
 #winamp-container{
 position:relative;
-width:275px;
-height:360px;
-margin:0 auto;
+width:550px;
+height:232px;
+transform:scale(1.6);
+transform-origin:top center;
+filter:hue-rotate(255deg) saturate(1.45) contrast(1.1);
 }
 
-#webamp{
+#webamp,
+#webamp > div {
 position:relative !important;
 left:0 !important;
 top:0 !important;
+transform:none !important;
+}
+
+/* RESPONSIVE SCALING FOR SMALLER SCREENS */
+@media (max-width: 960px) {
+  #winamp-scale-box { height: 280px; }
+  #winamp-container { transform: scale(1.15); }
+}
+
+@media (max-width: 640px) {
+  #winamp-scale-box { height: 360px; }
+  #winamp-container {
+    width: 275px;
+    height: 348px;
+    transform: scale(1);
+  }
 }
 
 .footer{
@@ -129,20 +170,22 @@ font-size:0.85rem;
 
 <section class="hero">
 
-  <!-- YOUR 1200PX BANNER WITH LIVE WINAMP SPECTRUM OVERLAY -->
-  <div class="visualizer-wrapper">
+  <!-- YOUR 1200PX BANNER WITH PURPLE & SLIME GREEN SPECTRUM OVERLAY -->
+  <div class="visualizer-wrapper" id="art-box">
     <img id="banner-art" src="image_bf6bdff7.jpg" alt="Grave Coil Banner">
-    <canvas id="winamp-visualizer" width="1200" height="250"></canvas>
+    <canvas id="winamp-visualizer" width="1200" height="260"></canvas>
   </div>
 
-  <!-- TITLE + WINAMP WEB PLAYER -->
+  <!-- TITLE + FULL-WIDTH SCALED WINAMP PLAYER -->
   <div class="player-bar">
     <div class="header-text">
       <div class="title">GRAVE COIL</div>
       <div class="subtitle">THE &lt;9&gt; FOLD</div>
     </div>
 
-    <div id="winamp-container"></div>
+    <div id="winamp-scale-box">
+      <div id="winamp-container"></div>
+    </div>
   </div>
 
 </section>
@@ -152,16 +195,30 @@ font-size:0.85rem;
 </div>
 
 <script>
-function initPlayer() {
+window.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('winamp-visualizer');
   const ctx = canvas.getContext('2d');
   const bannerArt = document.getElementById('banner-art');
+  const artBox = document.getElementById('art-box');
 
   if (!window.Webamp) {
     document.getElementById('winamp-container').innerHTML =
       '<p style="color:#dc8cff;text-align:center;">Winamp script failed to load. Check internet/adblocker.</p>';
     return;
   }
+
+  const isMobile = window.innerWidth <= 640;
+
+  // SIDE-BY-SIDE WIDESCREEN LAYOUT ON DESKTOP, STACKED ON MOBILE
+  const layout = isMobile ? {
+    main: { position: { x: 0, y: 0 } },
+    equalizer: { position: { x: 0, y: 116 } },
+    playlist: { position: { x: 0, y: 232 }, size: [0, 0] }
+  } : {
+    main: { position: { x: 0, y: 0 } },
+    equalizer: { position: { x: 0, y: 116 } },
+    playlist: { position: { x: 275, y: 0 }, size: [0, 4] }
+  };
 
   // FULL 12-TRACK PLAYLIST IN EXACT ORDER
   const webamp = new window.Webamp({
@@ -178,54 +235,40 @@ function initPlayer() {
       { metaData: { artist: "Grave Coil", title: "10. Shadows Growing Teeth" }, url: "Shadows Growing Teeth.mp3" },
       { metaData: { artist: "Grave Coil", title: "11. Sing to the Static" }, url: "Sing to the Static.mp3" },
       { metaData: { artist: "Grave Coil", title: "12. The Shadow By The Doorway" }, url: "The Shadow By The Doorway.mp3" }
-    ]
+    ],
+    __initialWindowLayout: layout
   });
 
-  // RENDER WEBAMP AND CONNECT LIVE VISUALIZER
+  // RENDER WEBAMP AND START LIVE VISUALIZER LOOP
   webamp.renderWhenReady(document.getElementById('winamp-container')).then(() => {
-    const webampEl = document.getElementById('webamp');
-    if (webampEl) {
-      webampEl.style.transform = 'none';
-    }
-
-    const audioEl = document.querySelector('audio');
-    if (!audioEl) return;
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 128;
-
-    const source = audioCtx.createMediaElementSource(audioEl);
-    source.connect(analyser);
-    analyser.connect(audioCtx.destination);
-
-    const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-    const peakCaps = new Array(bufferLength).fill(0);
-
-    document.body.addEventListener('click', () => {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    });
+    const peakCaps = new Array(64).fill(0);
 
     function draw() {
       requestAnimationFrame(draw);
-      analyser.getByteFrequencyData(dataArray);
 
-      // Subtle sub-bass zoom pulse on your artwork
-      const bass = (dataArray[0] + dataArray[1] + dataArray[2]) / 3;
-      const scale = 1 + (bass / 255) * 0.025;
+      if (!window.webampAnalyser) return;
+
+      const bufferLength = window.webampAnalyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      window.webampAnalyser.getByteFrequencyData(dataArray);
+
+      // Sub-bass zoom & slime/purple glow pulse on your zombie banner
+      const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
+      const intensity = bass / 255;
+      const scale = 1 + intensity * 0.045;
       bannerArt.style.transform = `scale(${scale})`;
+      artBox.style.boxShadow = `0 0 ${40 + intensity * 45}px rgba(176, 38, 255, ${0.35 + intensity * 0.45})`;
 
       // Clear transparent visualizer layer
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw classic Winamp segmented spectrum bars along the bottom
-      const barCount = 48;
+      // Draw Slime Green -> Neon Purple segmented spectrum bars
+      const barCount = 52;
       const barWidth = canvas.width / barCount;
 
       for (let i = 0; i < barCount; i++) {
         const value = dataArray[i] || 0;
-        const barHeight = (value / 255) * (canvas.height - 20);
+        const barHeight = (value / 255) * (canvas.height - 15);
         const x = i * barWidth;
 
         // Track falling Winamp peak caps
@@ -235,24 +278,24 @@ function initPlayer() {
           peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
         }
 
-        // Classic Winamp Green -> Yellow -> Red gradient
-        const grad = ctx.createLinearGradient(0, canvas.height, 0, 20);
-        grad.addColorStop(0, 'rgba(0, 255, 0, 0.85)');
-        grad.addColorStop(0.65, 'rgba(255, 255, 0, 0.85)');
-        grad.addColorStop(1, 'rgba(255, 0, 0, 0.9)');
+        // Slime Green (#66ff00) -> Electric Violet (#b026ff) -> Bright Magenta (#f04cff)
+        const grad = ctx.createLinearGradient(0, canvas.height, 0, 15);
+        grad.addColorStop(0, 'rgba(102, 255, 0, 0.92)');
+        grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.92)');
+        grad.addColorStop(1, 'rgba(240, 76, 255, 0.98)');
 
         ctx.fillStyle = grad;
         ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
 
-        // Horizontal segment gaps for authentic retro Winamp LED look
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        // Horizontal segment gaps for retro Winamp LED look
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
         for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
           ctx.fillRect(x + 2, y, barWidth - 6, 2);
         }
 
-        // White peak cap line
+        // Slime-green glowing peak cap line
         if (peakCaps[i] > 2) {
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#9eff66';
           ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 3);
         }
       }
@@ -260,13 +303,7 @@ function initPlayer() {
 
     draw();
   });
-}
-
-// START LOADING FROM JSDELIVR FIRST, FALLBACK TO UNPKG
-loadWebampScript(
-  'https://cdn.jsdelivr.net/npm/' + 'webamp@1.5.0/built/webamp.bundle.min.js',
-  'https://unpkg.com/' + 'webamp@1.5.0/built/webamp.bundle.min.js'
-);
+});
 </script>
 
 </body>
