@@ -31,16 +31,21 @@
     position: relative;
     width: 100%;
     max-width: 1200px;
+    aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 0 45px rgba(176, 38, 255, 0.45);
-    background: #000;
+    background: radial-gradient(circle at center, #1a082b 0%, #000000 85%);
     border: 1px solid rgba(176, 38, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .visualizer-wrapper img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
     display: block;
     transform-origin: center center;
     will-change: transform;
@@ -278,6 +283,7 @@
     color: #66ff00;
     border-color: #66ff00;
   }
+
   .wa-eq-body {
     padding: 12px;
     display: flex;
@@ -557,7 +563,7 @@
     <button class="gc-tab-btn" onclick="openTab('tab-links', this)">TRANSMISSIONS</button>
   </nav>
 
-   <div id="tab-lore" class="gc-section active-section">
+  <div id="tab-lore" class="gc-section active-section">
     <h2>THE &lt;9&gt; FOLD // THE TRUTH BEHIND THE COIL</h2>
 
     <div class="lore-card" style="border-left-color:#b026ff;">
@@ -573,148 +579,525 @@
 
     <h2 style="margin-top:28px;">TRACK-BY-TRACK CODEX (01 — 12)</h2>
 
-    <div class="lore-card">
-      <h3>01 — ONLY THE SHAPE</h3>
-      <p>Total emotional shutdown—walking through suburban night like a blank silhouette with no anger, no fear, and nothing left for the outside world to grab onto.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>02 — BENT HALOS</h3>
-      <p>Calling out fake scenes, clout-chasers, and two-faced posers who wear crooked halos while hiding knives behind their backs.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>03 — BLACK TIDE RISING</h3>
-      <p>Turning inward as trapped rage, paranoia, and locked-up thoughts swell into a storm threatening to drown everything.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>04 — NO TRUST</h3>
-      <p>Locking the doors and cutting off counterfeit loyalty completely after watching people trade their integrity for cheap fame and status.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>05 — CARRY ME DOWN</h3>
-      <p>Turning an isolated room into a ritual clearinghouse—stripping away pre-packaged lies and borrowed beliefs to undergo a painful, honest rebirth in the dark.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>06 — ANOTHER NAME GONE</h3>
-      <p>Confronting the real-world devastation of addiction, overdose, and survivor's guilt while calling out people who only show up with fake sympathy after the funeral.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>07 — RUNNING ON ADRENALINE</h3>
-      <p>Surviving purely on fumes, exhaustion, and stubborn spite after grief—too tired to quit and too mad to die.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>08 — FRACTURE IN TIME</h3>
-      <p>Holding the line under extreme pressure inside a crowded, artificial world—standing alone, hyper-aware, and unbroken while seeing straight through everyone's masks.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>09 — LOOK WHAT YOU BECAME</h3>
-      <p>A brutal reckoning in the mirror—burying the wreckage of past self-destruction and permanently cutting ties with toxic people.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>10 — SHADOWS GROWING TEETH</h3>
-      <p>Admitting that trauma and dark thoughts never fully disappear; they evolve sharper edges and become part of your survival armor.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>11 — SING TO THE STATIC</h3>
-      <p>Diagnosing a disconnected world worshipping cracked screens, algorithms, and mechanical noise while mourning the humanity washed away underneath.</p>
-    </div>
-
-    <div class="lore-card">
-      <h3>12 — THE SHADOW BY THE DOORWAY</h3>
-      <p>Completing the full-circle loop—standing silently in the back corner of a hostile room, owning the outsider label, and watching everything from the shadows.</p>
-    </div>
+    <div class="lore-card"><h3>01 — ONLY THE SHAPE</h3><p>Total emotional shutdown—walking through suburban night like a blank silhouette with no anger, no fear, and nothing left for the outside world to grab onto.</p></div>
+    <div class="lore-card"><h3>02 — BENT HALOS</h3><p>Calling out fake scenes, clout-chasers, and two-faced posers who wear crooked halos while hiding knives behind their backs.</p></div>
+    <div class="lore-card"><h3>03 — BLACK TIDE RISING</h3><p>Turning inward as trapped rage, paranoia, and locked-up thoughts swell into a storm threatening to drown everything.</p></div>
+    <div class="lore-card"><h3>04 — NO TRUST</h3><p>Locking the doors and cutting off counterfeit loyalty completely after watching people trade their integrity for cheap fame and status.</p></div>
+    <div class="lore-card"><h3>05 — CARRY ME DOWN</h3><p>Turning an isolated room into a ritual clearinghouse—stripping away pre-packaged lies and borrowed beliefs to undergo a painful, honest rebirth in the dark.</p></div>
+    <div class="lore-card"><h3>06 — ANOTHER NAME GONE</h3><p>Confronting the real-world devastation of addiction, overdose, and survivor's guilt while calling out people who only show up with fake sympathy after the funeral.</p></div>
+    <div class="lore-card"><h3>07 — RUNNING ON ADRENALINE</h3><p>Surviving purely on fumes, exhaustion, and stubborn spite after grief—too tired to quit and too mad to die.</p></div>
+    <div class="lore-card"><h3>08 — FRACTURE IN TIME</h3><p>Holding the line under extreme pressure inside a crowded, artificial world—standing alone, hyper-aware, and unbroken while seeing straight through everyone's masks.</p></div>
+    <div class="lore-card"><h3>09 — LOOK WHAT YOU BECAME</h3><p>A brutal reckoning in the mirror—burying the wreckage of past self-destruction and permanently cutting ties with toxic people.</p></div>
+    <div class="lore-card"><h3>10 — SHADOWS GROWING TEETH</h3><p>Admitting that trauma and dark thoughts never fully disappear; they evolve sharper edges and become part of your survival armor.</p></div>
+    <div class="lore-card"><h3>11 — SING TO THE STATIC</h3><p>Diagnosing a disconnected world worshipping cracked screens, algorithms, and mechanical noise while mourning the humanity washed away underneath.</p></div>
+    <div class="lore-card"><h3>12 — THE SHADOW BY THE DOORWAY</h3><p>Completing the full-circle loop—standing silently in the back corner of a hostile room, owning the outsider label, and watching everything from the shadows.</p></div>
   </div>
   <div id="tab-lyrics" class="gc-section">
     <h2>TRACK ARCHIVES, LYRICS &amp; PRODUCTION NOTES</h2>
 
     <div class="lore-card">
       <h3>01 — ONLY THE SHAPE</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Drop-tuned guitars, hollow bass pulse, dry drums, eerie harmonics, raw 90s alt-metal production. Vocals shift from detached clean-rasp float to whisper doubles, rapid-fire rap, and cathartic doom breakdown bursts.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 01 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Drop-tuned guitars, hollow bass pulse, dry drums, eerie harmonics, raw 90s alt-metal production.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+No face. No name. No reason. Only the shape.
+
+[Verse]
+A shadow stitched into suburban light,
+a blank black window walking through the night.
+No love left, no anger remains,
+just empty hallways inside the frame.
+The world keeps talking, he never responds,
+like a dead radio playing the wrong songs.
+A human outline carved from the void,
+a moving silence nobody can destroy.
+
+[Chorus]
+No heart. No fear. Just a shadow standing here.
+No dream. No pain. An endless echo wearing skin again.
+
+[Rap Verse]
+Everybody searching for a reason why,
+digging through the darkness for a human side.
+Nothing in the mirror, nothing to decode,
+just an empty room at the end of the road.
+No heaven above, no hell below,
+only black water where emotions should go.
+The shape keeps moving through the static rain,
+a body with a pulse but no remaining name.
+
+[Bridge]
+Cold moon hanging over dying streetlights.
+Old wounds trapped beneath pale midnight.
+Every answer disappears into smoke,
+every soul breaks where the silence spoke.
+
+[Breakdown]
+NO FACE! NO NAME! NO FEELING TO EXPLAIN!
+NO LOVE! NO HATE! ONLY THE SHAPE!
+Walking slow through the edge of the night,
+a black hole swallowing every light.
+
+[Outro]
+When the story ends... He remains.</pre>
     </div>
 
     <div class="lore-card">
       <h3>02 — BENT HALOS</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Raw Chino-style clean-rasp float, breathy screams, strained melody, rapid-fire rap-rock pacing into a slow sludge breakdown with half-time drums and feedback swells.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 02 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Raw Chino-style clean-rasp float, breathy screams, strained melody, rapid-fire rap-rock into slow sludge breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Cold light. Bent halos. Everybody watching.
+
+[Verse]
+You smile with your teeth, hide knives in your sleeves,
+goddamn suckups feeding on attention,
+cheap little scenes, plastic beliefs,
+bitch-ass shadows begging for reflection.
+
+[Chorus]
+I don't give a fuck anymore,
+your colors wash off in the rain.
+I don't give a fuck anymore,
+all your faces look the same.
+
+[Rap Verse]
+Slut, fake, two-faced motherfucker,
+every word gets thinner and cheaper.
+Wanna-be poser with a mouth full of mirrors,
+talk big now but the silence gets nearer.
+
+[Bridge]
+Float above it, sink beneath it,
+every secret leaves a stain.
+You can hide it, you can bleach it,
+but it always comes back again.
+
+[Breakdown]
+FUCK. YOUR. FAKE. LITTLE. WORLD.
+You took your shot, now choke on it.
+The sky turns black, the walls lean in,
+every lie you wore gets peeled from your skin.
+
+[Outro]
+Now I'm watching it burn,
+every favor, every grin,
+every backdoor deal,
+every poison you slipped in.
+No forgiveness, no retreat,
+hear your own bullshit underneath your feet.
+You wanted a war, now live with the sound,
+the ghosts you made are dragging you the fuck down.</pre>
     </div>
 
     <div class="lore-card">
       <h3>03 — BLACK TIDE RISING</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean-rasp aggression, soaring melodic chorus, intimate rap-rock flow, whisper doubles, and a slow doom metal breakdown ending on a heavy bass riff.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 03 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean-rasp aggression, soaring melodic chorus, intimate rap-rock flow, whisper doubles, slow doom breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+A bad dream. Same black tide. GO!
+
+[Verse]
+The city moves like a sickness today,
+gray clouds dragging the daylight away.
+Every street corner knows my name,
+every wrong turn leads back the same.
+I keep my thoughts in a locked-up room,
+feeding old fears in the afternoon.
+Head full of thunder, chest full of smoke,
+trying not to snap when the pressure evokes.
+
+[Chorus]
+Black tide rising in the back of my head,
+Pulling me under, pulling the dead.
+Hold on tight, don't let go, There's a storm below.
+
+[Rap Verse]
+Every critic's tough till the lights go dim,
+everybody's righteous till it profits them.
+Big loud mouths with little to no soul,
+chasing validation instead of control.
+Fake front, fake pride, same disguise,
+Looking through the world with predator-like eyes.
+All that noise, no shame,
+different design, same game.
+
+[Bridge]
+The night keeps calling my name again,
+cold wind crawling beneath my skin.
+Somewhere far beyond the rain,
+I can almost feel the break in my brain.
+
+[Breakdown]
+BLACK! TIDE! RISING! INSIDE!
+HEAVY! SLOW! LET IT GO!
+
+[Outro]
+The water rises. The city sleeps.
+I keep walking. Into the black endless tide!</pre>
     </div>
 
     <div class="lore-card">
       <h3>04 — NO TRUST</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Bass-led groove, dry drums, stop-start rap-rock bridge, escalating layered whispers, and a slow 4/4 halftime groove breakdown.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 04 Lyrics Here]</pre>
-    </div>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Bass-led groove, dry drums, stop-start rap-rock bridge, escalating whispers, slow 4/4 halftime breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+No sleep. No pulse. No trust. Just noise.
 
+[Verse]
+Blacked-out windows and a dead-eyed stare,
+Too many faces, I don't care,
+Everybody selling some plastic disguise,
+Cheap smiles and counterfeit eyes.
+Fake ones playing king for a day,
+Switching up their stories every time they walk away,
+Two-faced liars, lying through their teeth,
+Poison in their lungs and poison underneath.
+I stay quiet in the back of the room,
+Watching every ego dig its own tomb,
+Everybody wants love, Everybody wants fame,
+Everybody burns down chasing a name.
+
+[Chorus]
+Who is the alpha? Who is the omega?
+Who wears the mask Till the whole thing breaks?
+Who feeds the fire? Who kills the feeling?
+Round and around Till nothing remains.
+
+[Bridge]
+All bark, No bite, All talk, No spine,
+Pre-warned, I've seen your kind.
+Two-faced snitch worse than a tick,
+Get out of the way, get out of it quick!
+
+[Build]
+Step up... back off... praise the un-lord...
+
+[Breakdown]
+BREAK! SLOW! COLD! EMPTY!
+No trust! No morals! No heroes left!
+WHO... IS... THE... ALPHA?! WHO... IS... THE... OMEGA?!
+Heavy bass... Dead weight... Every smile Sounds fake.
+
+[Outro]
+The room keeps spinning... The masks come off...
+The lights go out... And now you're gone.</pre>
+    </div>
     <div class="lore-card">
       <h3>05 — CARRY ME DOWN</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Tribal toms, bass drone, dissonant guitar textures, haunting melodic chorus, stop-start rap bridge, and an ultra-slow ritual groove breakdown.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 05 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Tribal toms, bass drone, dissonant guitar textures, haunting melodic chorus, stop-start rap bridge, ultra-slow ritual breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Circle drawn. Candles low. Black breath. Slow smoke. The room is listening.
+
+[Verse]
+Dust on the floor where the shadows kneel,
+Cold iron prayers carved into steel,
+Every heartbeat sounds like a warning bell,
+Every quiet thought drags me deeper down the well.
+Old ghosts hanging from the ceiling beams,
+Speaking in fragments through broken dreams,
+The walls breathe slow when the lights go dim,
+Like the house itself wants to crawl from its own skin.
+I stay silent and the silence grows,
+Like roots through concrete nobody knows,
+A black tide rising underneath my feet,
+Pulling every fear and memory deep.
+
+[Chorus]
+Carry me down Into the night,
+Where all the shadows Gather in the light.
+Under the surface, Under my skin,
+Something ancient Is waking again.
+Carry me down, Don't let me go,
+I'm falling deeper Than I'll ever know.
+
+[Rap Bridge]
+Everybody talking like they know what's real,
+Plastic little prophets trying to make a deal,
+Cheap faith, cheap lies, cheap salvation,
+Mass-produced gods for a dead generation.
+Preachers shouting from a hollow throne,
+Talking about truth but they're carved from stone,
+Same fake faces in a different disguise,
+Selling empty heaven through hollow lies.
+
+[Build]
+Crawling... Closer... Slower... Deeper...
+It's breaking through—rebirthed, it never dies!
+
+[Breakdown]
+BREAK! Feel the weight! Feel the pull!
+Feel the darkness Take control!
+Black sky! Cold earth! Dead silence! New birth!
+ONE! STEP! CLOSER! TO! THE! VOID!
+
+[Outro]
+The candles die. The smoke remains.
+The room is empty. But something stayed behind.</pre>
     </div>
 
     <div class="lore-card">
       <h3>06 — ANOTHER NAME GONE</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean delay intro, tense groove riff, weary melodic shout-singing, bitter rapid-fire bridge, and a slow halftime mosh breakdown.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 06 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean delay intro, tense groove riff, weary melodic shout-singing, bitter rapid-fire bridge, slow halftime mosh breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Name gone, phone call, black hole swallowing it all. Silence.
+
+[Verse]
+Curtains shut in the middle of the day, trying to keep the whole world away,
+spoon on the dresser, needle in my arm nodding off into a dream,
+nothing ever looks the way it seems.
+Saw another picture, saw another face,
+another empty room, another funeral place,
+everybody saying it was such a waste,
+now we're pouring out memories we can't replace.
+I stay locked inside my head all week,
+too burned out, too drained to speak,
+watching old friends fade into the dark,
+leaving their names carved into my heart.
+
+[Chorus]
+I'm running with ghosts again, losing all my closest friends,
+one by one they disappear.
+Chemical promises, permanent consequences,
+still hearing voices in my ear.
+I'm sick, I'm tired, I'm numb, I'm scared, trying not to follow them there.
+
+[Rap Bridge]
+Everybody knew but nobody talked,
+everybody watched while another one dropped,
+pills in the pocket and death in the veins,
+another lost soul getting washed by the rain.
+Weak excuses, weak prayers,
+people only care when nobody's there,
+posting up memories after the fact,
+funny how love always shows up late for that.
+
+[Build-Up]
+Another face... Another name... Another grave... Same pain...
+(Operator: "This is 911, what is your emergency?")
+
+[Breakdown]
+BREAK! TOO... FAR... GONE... TO... SAVE...
+LOW! DRAGGED! DOWN!
+I watched them fade! I watched them drown!
+I watched addiction pull them and me underground!
+Cold hands! Blank stares! Still seeing them everywhere!
+
+[Outro]
+I stay quiet, not because I'm strong, not because I'm healed,
+just because I'm alone.</pre>
     </div>
 
     <div class="lore-card">
       <h3>07 — RUNNING ON ADRENALINE</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Groove riff with dry kick, aggressive yell-sing chorus, stop-start rap-rock bridge, and a quad-guitar halftime groove metal mosh ending.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 07 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Groove riff with dry kick, aggressive yell-sing chorus, stop-start rap-rock bridge, quad-guitar halftime mosh ending.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Another dead morning, Another dead stare,
+Running on fumes, Still breathing air. Still here.
+
+[Verse]
+Sleep don't work and the pills don't stick,
+Everybody wants a piece of me quick,
+Phone keeps buzzing like a swarm in my skull,
+Every fake conversation leaves me feeling dull.
+Concrete shadows on a broken block,
+Watching time bleed from a busted clock,
+Too damn tired to pretend I'm fine,
+Carrying dead weight one day at a time.
+
+[Chorus]
+I'm running on adrenaline, Nothing left to give again,
+Burning through another night.
+Beat down, Wore out, Still ready for a fight.
+Still alive, Still angry, Still standing in this skin.</pre>
     </div>
 
     <div class="lore-card">
       <h3>08 — FRACTURE IN TIME</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean guitar and bass hum intro, controlled gritty vocals, cathartic soaring chorus, spit-fire rap bridge, and a stomping halftime mosh breakdown.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 08 Lyrics Here]</pre>
-    </div>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean guitar and bass hum intro, controlled gritty vocals, cathartic chorus, spit-fire rap bridge, stomping halftime breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Streetlights buzz like bad thoughts, Concrete lungs, choking on static,
+Everybody's got a mask, Everybody's got an angle,
+I'm surrounded... Still alone.
 
+[Verse]
+Locked inside a pressure cooker headspace,
+Glass-eyed ghosts in the crowd, all dead-faced,
+Same damn route, same damn lies,
+Neon sickness underneath black skies.
+Walls keep closing, I can feel 'em bend,
+Got enemies outside and inside again,
+One side says run, one side says fight,
+Been chewing on my rage every single night.
+
+[Chorus]
+I'm caught in the grind, A fracture in time,
+Can't shut off the noise in my mind.
+Controlled chaos, Rust in my veins,
+Still standing tall in the acid rain.
+Alone in a crowd, But I won't break down.
+
+[Rap Bridge]
+Two-faced fake with a tongue full of plastic,
+Talk real loud but your soul's completely absent,
+Suck-up, brown-nose, chasing that approval,
+Cutthroat grin with the corporate removal,
+All bark, no bite, all smoke, no flame,
+Different damn faces but they're all the same.
+
+[Breakdown]
+BREAK! Slow grind... Teeth clenched... Eyes locked...
+I... SEE... THROUGH... YOU...
+Two-faced! (FAKE!) Nothing behind the mask!
+Heavy hearts! Dead streets! Still I rise on busted feet!
+
+[Outro]
+City keeps screaming, I keep breathing.
+Alone... Alert... Unbroken...
+Just another shadow Walking through the static.</pre>
+    </div>
     <div class="lore-card">
       <h3>09 — LOOK WHAT YOU BECAME</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean-rasp Chino-style float, whisper-rasp doubles, slow doom breakdown transitioning into a frantic sludge groove rap finale.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 09 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Clean-rasp Chino-style float, whisper-rasp doubles, slow doom breakdown into frantic sludge groove rap finale.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Look what you made. Look what you became.
+
+[Verse]
+Used to chase daylight through broken glass streets,
+burned every bridge just to kill the heartbeat.
+Forget this town, forget that lie,
+every cheap high was another goodbye.
+Two-face in the mirror again,
+selling fake smiles while you're drowning in sin.
+
+[Chorus]
+Wasted life, wasted breath, running full speed to a slow damn death.
+No one left when the lights went black,
+couldn't give a care, never coming back.
+
+[Rap Verse]
+Start a fight, waste another Friday night,
+talk big words, act tough, never knew when enough's enough.
+Every promise hit the floor, every friend walked out the door,
+now the whole world can see what you have done to me.
+
+[Bridge]
+I watched the shadows take your name; the cold came down like acid rain.
+Nobody wins, nobody stays, just empty rooms and fading days.
+
+[Breakdown]
+FORGET THIS! FORGET THAT! LOOK AT WHAT YOU HAD! LOOK AT WHAT YOU LOST!
+The road ends here beneath dead stars, one last breath through broken scars.
+The story's done, the damage stays, a cruel tragic end to a life bled away!
+
+[Outro]
+Cold hate in the back of my head,
+you're breathing tonight, but you're dead to me—DEAD!</pre>
     </div>
 
     <div class="lore-card">
       <h3>10 — SHADOWS GROWING TEETH</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Lost 1995 alt-metal / post-hardcore aesthetic (Quicksand, Helmet, Deftones Adrenaline), thick Drop-D angular riffs, hypnotic basslines, dry analog drums, and halftime chugs.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 10 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Lost 1995 alt-metal / post-hardcore aesthetic (Quicksand, Helmet, Deftones Adrenaline), thick Drop-D angular riffs, dry analog drums.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Black smoke. Dead air. Bad thoughts. I let them breathe.
+
+[Verse]
+Moonlight dripping like oil from a wound,
+Shadows crowding every corner of the room,
+Got a head full of static and a mouth full of teeth,
+Every ugly thought digging tunnels underneath.
+Broken halos hanging from rusted wire,
+Like dead stars choking in a funeral fire.
+
+[Chorus]
+Black hearts. Black skies. Bad intentions never die.
+Dark thoughts. Long nights. Something wicked living behind my eyes.
+No savior. No light. Just shadows growing teeth tonight.
+
+[Rap Bridge]
+Fake saints, fake smiles, fake holy disease,
+Everybody begging on their hands and knees,
+Cheap little crowns on a rotting parade,
+Painted-up gods that are already fading.
+Rot, decay, rust, and spite,
+Bad ideas learning how to bite.
+
+[Breakdown]
+BREAK! Teeth in the dark! Eyes in the walls!
+Bad blood! No remorse! Heavy as stone! Cold as graves!
+No sleep! No peace! Just the sound Of pressure increasing!
+
+[Outro]
+The room goes silent. The shadows stay.
+The noise never leaves. It just learns A different name.</pre>
     </div>
 
     <div class="lore-card">
       <h3>11 — SING TO THE STATIC</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Restrained clean-rasp verses, melodic float chorus with whisper doubles, rapid-fire close-mic rap, and a slow doom groove breakdown fading into feedback.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 11 Lyrics Here]</pre>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Restrained clean-rasp verses, melodic float chorus with whisper doubles, rapid-fire rap, slow doom groove breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+The signal is weak. The ghosts are loud.
+
+[Verse]
+Broken antennas reaching for the sky,
+dead prayers hanging from telephone lines.
+Saints made of rust and nicotine stains,
+everybody worshipping different chains.
+Neon halos over asphalt scars,
+cheap devotion underneath dead stars.
+
+[Chorus]
+Sing to the static, sing to the noise,
+Looking for salvation in mechanical voices.
+Somewhere beneath all this decay,
+something beautiful got washed away.
+
+[Rap Verse]
+Snake-skin preachers, snake-skin rings,
+same worn excuses, calling out all our sins,
+Hunting for meaning in a dead machine,
+finding themselves in a cracked screen.</pre>
     </div>
 
     <div class="lore-card">
       <h3>12 — THE SHADOW BY THE DOORWAY</h3>
-      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Detuned clean guitar intro, off-kilter bass groove, syncopated drums, haunted melodic chorus, tribal floor tom build, and an evil halftime bass-led breakdown.</p>
-      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Paste Track 12 Lyrics Here]</pre>
-    </div>
-  </div>
+      <p style="color:#c084fc; font-size:13px; margin-bottom:10px;"><strong>Production Notes:</strong> Detuned clean guitar intro, off-kilter bass groove, syncopated drums, haunted chorus, tribal floor toms, evil halftime breakdown.</p>
+      <pre style="white-space:pre-wrap; font-family:inherit; color:#e9d5ff; font-size:14px;">[Intro]
+Back corner. Head down. Watching everything. Surviving underground.
 
+[Verse]
+Always standing where the light gets thin,
+Never really out, Never really in,
+Everybody laughing, Everybody known,
+I'm the strange silhouette standing alone.
+Got a head full of violence and a mouth sewn shut,
+Social battery dead, Running low,
+Eyes on the floor, Hands in my coat,
+Too many thoughts jammed inside my throat,
+Every crowded room feels hostile and cold,
+So, I disappear before the story gets told.
 
-  <div id="tab-lyrics" class="gc-section">
-    <h2>TRACK ARCHIVES &amp; LYRICS</h2>
-    <div class="lore-card">
-      <h3>01. ONLY THE SHAPE</h3>
-      <p>Paste your song lyrics, track notes, or liner notes here.</p>
+[Chorus]
+I'm the shadow by the doorway, The face you barely see,
+Always moving through the background, Like a bad memory.
+Lost between the silence, And all the noise I keep,
+Everybody calls me strange, Everybody calls me a creep.
+
+[Rap Bridge]
+Fake posers talking loudly all day,
+Looking through me when I walk their way,
+Cheap crooked smiles and a two-faced grin,
+Acting all holy with the poison within.
+Big, tough image, Paper-thin pride,
+Whole damn world's got something to hide.
+
+[Breakdown]
+No trust! No peace! No way out!
+Eyes low! Head down! Shut your mouth!
+Heavy steps! Dead streets! Dragging chains Behind my feet!
+Just a living, breathing creep!
+
+[Outro]
+Another shadow Against the wall.
+Still invisible. Still watching the world.
+I'm the shadow by the doorway, The face you barely see,
+Everybody calls me strange, Everybody calls me a creep!</pre>
     </div>
   </div>
 
@@ -722,7 +1105,7 @@
     <h2>TRANSMISSIONS &amp; RELEASES</h2>
     <div class="lore-card">
       <h3>OFFICIAL CHANNELS</h3>
-      <p>Spotify • YouTube • Bandcamp • Instagram</p>
+      <p>Stream and follow <strong>Grave Coil</strong> across all platforms (Spotify • YouTube • Bandcamp • Instagram).</p>
     </div>
   </div>
 
@@ -733,7 +1116,6 @@
 </div>
 
 <audio id="audio-player" crossorigin="anonymous" preload="metadata"></audio>
-
 <script>
 const tracks = [
   { title: "01. Only The Shape", file: "Only The Shape.mp3", art: "image_bf6bdff7.jpg" },
@@ -749,6 +1131,7 @@ const tracks = [
   { title: "11. Sing to the Static", file: "Sing to the Static.mp3", art: "static.jpg" },
   { title: "12. The Shadow By The Doorway", file: "The Shadow By The Doorway.mp3", art: "doorway.jpg" }
 ];
+
 const audio = document.getElementById('audio-player');
 const playlistBox = document.getElementById('playlist-box');
 const marquee = document.getElementById('track-marquee');
@@ -939,6 +1322,8 @@ seekBar.addEventListener('input', () => {
 volBar.addEventListener('input', () => {
   audio.volume = volBar.value;
 });
+</script>
+<script>
 function startVisualizer() {
   const canvas = document.getElementById('winamp-visualizer');
   const ctx = canvas.getContext('2d');
