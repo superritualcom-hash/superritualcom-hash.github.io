@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grave Coil: The &lt;9&gt; Fold</title>
 
-<!-- LOAD WEBAMP SAFELY WITHOUT URL TRUNCATION -->
+<!-- LOAD WEBAMP WITH FIXED SLASH + BACKUP CDN -->
 <script>
-  const s = document.createElement('script');
-  s.src = 'https://unpkg.com' + 'webamp@1.5.0/built/webamp.bundle.min.js';
-  document.head.appendChild(s);
+  function loadWebampScript(url, fallbackUrl) {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = initPlayer;
+    if (fallbackUrl) {
+      s.onerror = () => loadWebampScript(fallbackUrl, null);
+    }
+    document.head.appendChild(s);
+  }
 </script>
 
 <style>
@@ -146,7 +152,7 @@ font-size:0.85rem;
 </div>
 
 <script>
-window.addEventListener('load', () => {
+function initPlayer() {
   const canvas = document.getElementById('winamp-visualizer');
   const ctx = canvas.getContext('2d');
   const bannerArt = document.getElementById('banner-art');
@@ -254,7 +260,13 @@ window.addEventListener('load', () => {
 
     draw();
   });
-});
+}
+
+// START LOADING FROM JSDELIVR FIRST, FALLBACK TO UNPKG
+loadWebampScript(
+  'https://cdn.jsdelivr.net/npm/' + 'webamp@1.5.0/built/webamp.bundle.min.js',
+  'https://unpkg.com/' + 'webamp@1.5.0/built/webamp.bundle.min.js'
+);
 </script>
 
 </body>
