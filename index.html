@@ -54,6 +54,8 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.85;
   }
 
   .player-bar {
@@ -836,27 +838,27 @@ function startVisualizer() {
       return;
     }
 
-    const scale = 1 + bassNorm * 0.055;
-    const shakeX = (visMode === 0 && snareNorm > 0.72) ? (Math.random() - 0.5) * 14 : 0;
+    const scale = 1 + bassNorm * 0.05;
+    const shakeX = (visMode === 0 && snareNorm > 0.75) ? (Math.random() - 0.5) * 10 : 0;
     bannerArt.style.transform = 'scale(' + scale + ') translateX(' + shakeX + 'px)';
     artBox.style.boxShadow = '0 0 ' + (40 + bassNorm * 70) + 'px rgba(176, 38, 255, ' + (0.4 + bassNorm * 0.55) + ')';
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (visMode === 0) {
-      if (bassNorm > 0.75 && shockwaves.length < 5) {
-        shockwaves.push({ radius: 25, alpha: 0.9, color: bassNorm > 0.85 ? '#66ff00' : '#b026ff' });
+      if (bassNorm > 0.78 && shockwaves.length < 4) {
+        shockwaves.push({ radius: 25, alpha: 0.7, color: bassNorm > 0.86 ? '#66ff00' : '#b026ff' });
       }
 
       trailCtx.save();
-      trailCtx.globalAlpha = 0.88;
+      trailCtx.globalAlpha = 0.80;
       trailCtx.translate(canvas.width / 2, canvas.height / 2);
       trailCtx.rotate(Math.sin(angle * 0.3) * 0.015);
-      trailCtx.scale(1.024, 1.024);
+      trailCtx.scale(1.022, 1.022);
       trailCtx.drawImage(trailCanvas, -canvas.width / 2, -canvas.height / 2);
       trailCtx.restore();
 
-      trailCtx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+      trailCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
       trailCtx.fillRect(0, 0, canvas.width, canvas.height);
 
       const cx = canvas.width / 2;
@@ -868,31 +870,31 @@ function startVisualizer() {
       for (let i = 0; i <= 64; i++) {
         const theta = (i / 64) * Math.PI * 2;
         const freqVal = freqData[i % 32] / 255;
-        const r = 45 + freqVal * 190 + Math.sin(theta * 6 + angle * 2) * (25 * midNorm);
+        const r = 45 + freqVal * 180 + Math.sin(theta * 6 + angle * 2) * (22 * midNorm);
         const px = Math.cos(theta) * r;
         const py = Math.sin(theta) * r;
         if (i === 0) trailCtx.moveTo(px, py);
         else trailCtx.lineTo(px, py);
       }
       trailCtx.closePath();
-      trailCtx.lineWidth = 3;
-      trailCtx.strokeStyle = snareNorm > 0.65 ? '#66ff00' : '#d946ef';
-      trailCtx.shadowBlur = 18;
+      trailCtx.lineWidth = 2.5;
+      trailCtx.strokeStyle = snareNorm > 0.65 ? 'rgba(102, 255, 0, 0.65)' : 'rgba(217, 70, 239, 0.65)';
+      trailCtx.shadowBlur = 12;
       trailCtx.shadowColor = '#b026ff';
       trailCtx.stroke();
       trailCtx.restore();
 
       trailCtx.beginPath();
-      trailCtx.lineWidth = 2.5 + snareNorm * 3.5;
-      trailCtx.strokeStyle = '#9eff66';
-      trailCtx.shadowBlur = 15;
+      trailCtx.lineWidth = 2 + snareNorm * 2.5;
+      trailCtx.strokeStyle = 'rgba(158, 255, 102, 0.75)';
+      trailCtx.shadowBlur = 10;
       trailCtx.shadowColor = '#66ff00';
 
       const sliceWidth = canvas.width / bufferLength;
       let wx = 0;
       for (let i = 0; i < bufferLength; i++) {
         const deviation = (waveData[i] - 128) / 128.0;
-        const wy = (canvas.height * 0.46) + deviation * (canvas.height * 0.42);
+        const wy = (canvas.height * 0.46) + deviation * (canvas.height * 0.38);
         if (i === 0) trailCtx.moveTo(wx, wy);
         else trailCtx.lineTo(wx, wy);
         wx += sliceWidth;
@@ -902,14 +904,14 @@ function startVisualizer() {
 
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = 0.82;
+      ctx.globalAlpha = 0.55;
       ctx.drawImage(trailCanvas, 0, 0);
       ctx.restore();
 
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         sw.radius += 14 + bassNorm * 12;
-        sw.alpha -= 0.025;
+        sw.alpha -= 0.028;
         if (sw.alpha <= 0) {
           shockwaves.splice(i, 1);
           continue;
@@ -917,8 +919,8 @@ function startVisualizer() {
         ctx.beginPath();
         ctx.arc(cx, cy, sw.radius, 0, Math.PI * 2);
         ctx.strokeStyle = sw.color;
-        ctx.globalAlpha = sw.alpha;
-        ctx.lineWidth = 4;
+        ctx.globalAlpha = sw.alpha * 0.65;
+        ctx.lineWidth = 3;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
@@ -926,7 +928,7 @@ function startVisualizer() {
 
     const barCount = 56;
     const barWidth = canvas.width / barCount;
-    const maxBarHeight = canvas.height * 0.34;
+    const maxBarHeight = canvas.height * 0.22;
 
     for (let i = 0; i < barCount; i++) {
       const value = freqData[i] || 0;
@@ -937,27 +939,22 @@ function startVisualizer() {
       else peakCaps[i] = Math.max(0, peakCaps[i] - 2.5);
 
       const grad = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - maxBarHeight);
-      grad.addColorStop(0, 'rgba(102, 255, 0, 0.92)');
-      grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.92)');
-      grad.addColorStop(1, 'rgba(240, 76, 255, 0.98)');
+      grad.addColorStop(0, 'rgba(102, 255, 0, 0.72)');
+      grad.addColorStop(0.55, 'rgba(176, 38, 255, 0.72)');
+      grad.addColorStop(1, 'rgba(240, 76, 255, 0.82)');
 
       ctx.fillStyle = grad;
       ctx.fillRect(x + 2, canvas.height - barHeight, barWidth - 6, barHeight);
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-      for (let y = canvas.height; y > canvas.height - barHeight; y -= 8) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+      for (let y = canvas.height; y > canvas.height - barHeight; y -= 7) {
         ctx.fillRect(x + 2, y, barWidth - 6, 2);
       }
 
       if (peakCaps[i] > 2) {
-        ctx.fillStyle = '#9eff66';
-        ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 3);
+        ctx.fillStyle = 'rgba(158, 255, 102, 0.85)';
+        ctx.fillRect(x + 2, canvas.height - peakCaps[i] - 4, barWidth - 6, 2);
       }
-    }
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-    for (let y = 0; y < canvas.height; y += 4) {
-      ctx.fillRect(0, y, canvas.width, 1);
     }
 
     miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
